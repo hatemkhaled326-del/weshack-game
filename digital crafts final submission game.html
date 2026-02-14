@@ -1,0 +1,178 @@
+// JavaScript source code
+// JavaScript source code
+<!DOCTYPE html>
+<html>
+<head>
+<title>Scraps Gold Game</title>
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    background:#1a1a2e; /* dark but simple */
+    color:white;
+    font-family:Arial;
+}
+#stats{
+    position:absolute;
+    top:10px;
+    left:10px;
+}
+</style>
+</head>
+<body>
+
+<div id="stats">
+Scraps: <span id="s">0</span><br>
+Gold: <span id="g">0</span><br>
+Diamond: <span id="d">0</span><br>
+Lives: <span id="l">3</span>
+</div>
+
+<canvas id="game"></canvas>
+
+<script>
+
+// basic setup
+var canvas = document.getElementById("game");
+var ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+// character
+var characterX = 200;
+var characterY = canvas.height/2;
+var size = 30;
+
+var scraps = 0;
+var gold = 0;
+var diamond = 0;
+var lives = 3;
+
+var scrapsList = [];
+var goldList = [];
+var absorberList = [];
+
+document.addEventListener("keydown", move);
+
+function move(e){
+    if(e.key=="ArrowUp") characterY -= 15;
+    if(e.key=="ArrowDown") characterY += 15;
+    if(e.key=="ArrowLeft") characterX -= 15;
+    if(e.key=="ArrowRight") characterX += 15;
+}
+
+// spawn scraps
+setInterval(function(){
+    scrapsList.push({
+        x: canvas.width,
+        y: Math.random()*canvas.height
+    });
+},1000);
+
+// spawn gold
+setInterval(function(){
+    goldList.push({
+        x: canvas.width,
+        y: Math.random()*canvas.height
+    });
+},2000);
+
+// spawn energy absorber
+setInterval(function(){
+    absorberList.push({
+        x: canvas.width,
+        y: Math.random()*canvas.height
+    });
+},3000);
+
+function update(){
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    // draw character
+    ctx.fillStyle = "cyan";
+    ctx.beginPath();
+    ctx.arc(characterX,characterY,size,0,Math.PI*2);
+    ctx.fill();
+
+    // scraps
+    for(var i=0;i<scrapsList.length;i++){
+        var s = scrapsList[i];
+        s.x -= 5;
+
+        ctx.fillStyle = "#b0b0b0";
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,20,0,Math.PI*2);
+        ctx.fill();
+
+        if(Math.abs(characterX-s.x)<30 && Math.abs(characterY-s.y)<30){
+            scraps++;
+            scrapsList.splice(i,1);
+        }
+    }
+
+    // gold
+    for(var i=0;i<goldList.length;i++){
+        var g = goldList[i];
+        g.x -= 6;
+
+        ctx.fillStyle = "orange";
+        ctx.beginPath();
+        ctx.arc(g.x,g.y,20,0,Math.PI*2);
+        ctx.fill();
+
+        if(Math.abs(characterX-g.x)<30 && Math.abs(characterY-g.y)<30){
+            gold++;
+            goldList.splice(i,1);
+        }
+    }
+
+    // combine scraps + gold
+    if(scraps>0 && gold>0){
+        scraps--;
+        gold--;
+        diamond++;
+    }
+
+    // energy absorbers
+    for(var i=0;i<absorberList.length;i++){
+        var a = absorberList[i];
+        a.x -= 7;
+
+        ctx.fillStyle = "red";
+        ctx.beginPath();
+        ctx.arc(a.x,a.y,25,0,Math.PI*2);
+        ctx.fill();
+
+        if(Math.abs(characterX-a.x)<35 && Math.abs(characterY-a.y)<35){
+            lives--;
+            absorberList.splice(i,1);
+        }
+    }
+
+    // update text
+    document.getElementById("s").innerText = scraps;
+    document.getElementById("g").innerText = gold;
+    document.getElementById("d").innerText = diamond;
+    document.getElementById("l").innerText = lives;
+
+    if(lives<=0){
+        alert("Game Over");
+        scraps=0;
+        gold=0;
+        diamond=0;
+        lives=3;
+        scrapsList=[];
+        goldList=[];
+        absorberList=[];
+    }
+
+    requestAnimationFrame(update);
+}
+
+update();
+
+</script>
+</body>
+</html>
